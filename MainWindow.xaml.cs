@@ -262,7 +262,7 @@ public partial class MainWindow : Window
         UpdateGifPlayback();
         SkinsView.SetAnimation(animate);
 
-        PlayButton.Content = IsLaunching ? "CANCEL" : IsGameRunning ? "RUNNING" : _isLoggingIn ? "SIGNING IN" : _session == null ? "SIGN IN" : "LAUNCH";
+        PlayButton.Content = IsLaunching ? "Cancel" : IsGameRunning ? "Running" : _isLoggingIn ? "Signing in" : _session == null ? "Sign in" : "Launch";
         PlayButton.Tag = _state.SelectedProfile?.ToString().Replace("  ·  ", " · ");
         PlayButton.IsEnabled = IsLaunching || (!IsGameRunning && !_isLoggingIn);
         ProfileBox.IsEnabled = !IsLaunching && !IsGameRunning;
@@ -685,12 +685,11 @@ public partial class MainWindow : Window
     }
 
     private static readonly IEasingFunction Smooth = new QuarticEase { EasingMode = EasingMode.EaseOut };
-    private static readonly IEasingFunction Springy = new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.35 };
 
-    private static void AnimateIn(FrameworkElement element) => Rise(element, 0, 22, 380);
+    private static void AnimateIn(FrameworkElement element) => Rise(element, 0, 8, 320);
 
     // Fades an element in while it slides up into place; the delay staggers groups of elements.
-    internal static void Rise(UIElement element, int delayMs, double distance = 18, int durationMs = 520)
+    internal static void Rise(UIElement element, int delayMs, double distance = 8, int durationMs = 400)
     {
         var shift = new TranslateTransform(0, distance);
         element.RenderTransform = shift;
@@ -703,7 +702,7 @@ public partial class MainWindow : Window
 
     private static void Pop(ScaleTransform scale)
     {
-        var grow = new DoubleAnimation(0.7, 1, TimeSpan.FromMilliseconds(420)) { EasingFunction = Springy };
+        var grow = new DoubleAnimation(0.94, 1, TimeSpan.FromMilliseconds(240)) { EasingFunction = Smooth };
         scale.BeginAnimation(ScaleTransform.ScaleXProperty, grow);
         scale.BeginAnimation(ScaleTransform.ScaleYProperty, grow);
     }
@@ -715,20 +714,11 @@ public partial class MainWindow : Window
         RootScale.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(0.985, 1, duration) { EasingFunction = Smooth });
         RootScale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(0.985, 1, duration) { EasingFunction = Smooth });
 
-        var logo = new DoubleAnimation(0.4, 1, TimeSpan.FromMilliseconds(900)) { EasingFunction = Springy };
-        LogoScale.BeginAnimation(ScaleTransform.ScaleXProperty, logo);
-        LogoScale.BeginAnimation(ScaleTransform.ScaleYProperty, logo);
-        var railShift = new TranslateTransform(-20, 0);
-        Rail.RenderTransform = railShift;
-        railShift.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(-20, 0, TimeSpan.FromMilliseconds(500)) { BeginTime = TimeSpan.FromMilliseconds(100), EasingFunction = Smooth });
-        var delay = 120;
-        foreach (UIElement tab in RailTabs.Children)
-            Rise(tab, delay += 60, 12);
-        Rise(NameTag, 260);
-        Rise(Avatar, 340, 30, 700);
-        Rise(LaunchBar, 460, 24);
-        Rise(StatusPanel, 560);
-        Rise(SkinAnimToggle, 600, 10);
+        // One entrance: the home content rises in with a short stagger.
+        Rise(NameTag, 120);
+        Rise(Avatar, 170, 12);
+        Rise(LaunchBar, 220);
+        Rise(StatusPanel, 270);
 
         Dispatcher.BeginInvoke(() => MoveRailIndicator(_currentPage, instant: true), DispatcherPriority.Loaded);
         ShowBetaNotice();
@@ -742,7 +732,7 @@ public partial class MainWindow : Window
         BetaScrim.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(350)) { BeginTime = begin });
         BetaCard.Opacity = 0;
         BetaCard.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(300)) { BeginTime = begin });
-        var grow = new DoubleAnimation(0.85, 1, TimeSpan.FromMilliseconds(500)) { BeginTime = begin, EasingFunction = Springy };
+        var grow = new DoubleAnimation(0.97, 1, TimeSpan.FromMilliseconds(300)) { BeginTime = begin, EasingFunction = Smooth };
         BetaCardScale.BeginAnimation(ScaleTransform.ScaleXProperty, grow);
         BetaCardScale.BeginAnimation(ScaleTransform.ScaleYProperty, grow);
     }
@@ -750,7 +740,7 @@ public partial class MainWindow : Window
     private void OnBetaNoticeClose(object sender, RoutedEventArgs e)
     {
         var duration = TimeSpan.FromMilliseconds(220);
-        var shrink = new DoubleAnimation(0.92, duration) { EasingFunction = Smooth };
+        var shrink = new DoubleAnimation(0.97, duration) { EasingFunction = Smooth };
         BetaCardScale.BeginAnimation(ScaleTransform.ScaleXProperty, shrink);
         BetaCardScale.BeginAnimation(ScaleTransform.ScaleYProperty, shrink);
         BetaCard.BeginAnimation(OpacityProperty, new DoubleAnimation(0, duration));
@@ -785,7 +775,7 @@ public partial class MainWindow : Window
             return;
         }
         RailIndicatorShift.BeginAnimation(TranslateTransform.YProperty,
-            new DoubleAnimation(y, TimeSpan.FromMilliseconds(420)) { EasingFunction = Springy });
+            new DoubleAnimation(y, TimeSpan.FromMilliseconds(300)) { EasingFunction = Smooth });
         RailIndicator.BeginAnimation(OpacityProperty, new DoubleAnimation(1, fade));
     }
 
@@ -865,4 +855,4 @@ public partial class MainWindow : Window
         _state.Save();
         _discord.Dispose();
     }
-}
+}

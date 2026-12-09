@@ -52,9 +52,6 @@ public partial class ProfileView : UserControl, IPage
     public void OnShown()
     {
         BuildHeader();
-        var icon = new DoubleAnimation(0.6, 1, TimeSpan.FromMilliseconds(500)) { EasingFunction = new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.5 } };
-        IconPop.BeginAnimation(ScaleTransform.ScaleXProperty, icon);
-        IconPop.BeginAnimation(ScaleTransform.ScaleYProperty, icon);
         TabFor(_tab).IsChecked = true;
         ShowTab(_tab);
     }
@@ -74,10 +71,10 @@ public partial class ProfileView : UserControl, IPage
             Chips.Children.Add(Chip("", "Zyrox Client", accent: true));
 
         Stats.Children.Clear();
-        Stats.Children.Add(Stat("", "LAST PLAYED", profile.LastPlayedUtc is { } last ? last.ToLocalTime().ToString("MMM d, yyyy") : "Never", out _));
+        Stats.Children.Add(Stat("Last played", profile.LastPlayedUtc is { } last ? last.ToLocalTime().ToString("MMM d, yyyy") : "Never", out _));
         var played = TimeSpan.FromSeconds(profile.PlayedSeconds);
-        Stats.Children.Add(Stat("", "PLAYTIME", profile.PlayedSeconds == 0 ? "—" : played.TotalHours >= 1 ? $"{(int)played.TotalHours}h {played.Minutes}m" : $"{played.Minutes}m", out _));
-        Stats.Children.Add(Stat("", "DISK", "…", out var diskValue));
+        Stats.Children.Add(Stat("Playtime", profile.PlayedSeconds == 0 ? "—" : played.TotalHours >= 1 ? $"{(int)played.TotalHours}h {played.Minutes}m" : $"{played.Minutes}m", out _));
+        Stats.Children.Add(Stat("Disk", "…", out var diskValue));
         _ = MeasureDiskAsync(diskValue);
 
         PlayButton.IsEnabled = !_state.IsGameRunning;
@@ -109,19 +106,17 @@ public partial class ProfileView : UserControl, IPage
     {
         var content = new StackPanel { Orientation = Orientation.Horizontal };
         content.Children.Add(new TextBlock { Text = glyph, FontFamily = (FontFamily)Application.Current.FindResource("Icons"), FontSize = 11, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) });
-        content.Children.Add(new TextBlock { Text = text, FontFamily = (FontFamily)Application.Current.FindResource("Heading"), FontSize = 12, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 2, 0, 0) });
+        content.Children.Add(new TextBlock { Text = text, FontFamily = (FontFamily)Application.Current.FindResource("Heading"), FontSize = 12, VerticalAlignment = VerticalAlignment.Center });
         var chip = new Border
         {
             Background = (Brush)Application.Current.FindResource("Field"),
-            CornerRadius = new CornerRadius(3),
-            Padding = new Thickness(9, 4, 10, 4),
-            Margin = new Thickness(0, 0, 6, 0),
+            CornerRadius = new CornerRadius(6),
+            Padding = new Thickness(8, 4, 8, 4),
+            Margin = new Thickness(0, 0, 8, 0),
             Child = content
         };
         if (accent)
         {
-            chip.SetResourceReference(Border.BorderBrushProperty, "Accent");
-            chip.BorderThickness = new Thickness(1);
             content.SetResourceReference(TextBlock.ForegroundProperty, "Accent");
         }
         else
@@ -129,25 +124,23 @@ public partial class ProfileView : UserControl, IPage
         return chip;
     }
 
-    private static Border Stat(string glyph, string label, string value, out TextBlock valueText)
+    private static Border Stat(string label, string value, out TextBlock valueText)
     {
         var text = new StackPanel();
-        text.Children.Add(new TextBlock { Text = label, FontFamily = (FontFamily)Application.Current.FindResource("Heading"), FontSize = 10, Foreground = (Brush)Application.Current.FindResource("TextSoft") });
-        valueText = new TextBlock { Text = value, FontWeight = FontWeights.SemiBold, FontSize = 13, Margin = new Thickness(0, 2, 0, 0) };
+        text.Children.Add(new TextBlock { Text = label, FontFamily = (FontFamily)Application.Current.FindResource("Heading"), FontSize = 12, Foreground = (Brush)Application.Current.FindResource("TextSoft") });
+        valueText = new TextBlock { Text = value, FontWeight = FontWeights.SemiBold, FontSize = 15, Margin = new Thickness(0, 4, 0, 0) };
+        System.Windows.Documents.Typography.SetNumeralAlignment(valueText, FontNumeralAlignment.Tabular);
         text.Children.Add(valueText);
-        var row = new StackPanel { Orientation = Orientation.Horizontal };
-        row.Children.Add(new TextBlock { Text = glyph, FontFamily = (FontFamily)Application.Current.FindResource("Icons"), FontSize = 15, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0), Foreground = (Brush)Application.Current.FindResource("TextSoft") });
-        row.Children.Add(text);
         return new Border
         {
             Background = (Brush)Application.Current.FindResource("Field"),
             BorderBrush = (Brush)Application.Current.FindResource("Line"),
             BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(4),
-            Padding = new Thickness(12, 8, 18, 8),
+            CornerRadius = new CornerRadius(8),
+            Padding = new Thickness(12, 8, 16, 8),
             Margin = new Thickness(0, 0, 8, 0),
             MinWidth = 120,
-            Child = row
+            Child = text
         };
     }
 

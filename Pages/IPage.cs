@@ -15,7 +15,7 @@ internal static class Ui
     public static Border Card(UIElement child, Thickness? margin = null) => new()
     {
         Style = (Style)Application.Current.FindResource("Card"),
-        Margin = margin ?? new Thickness(0, 0, 0, 10),
+        Margin = margin ?? new Thickness(0, 0, 0, 8),
         Child = child
     };
 
@@ -59,7 +59,7 @@ internal static class Ui
         Height = 48,
         CornerRadius = new CornerRadius(8),
         Background = (Brush)Application.Current.FindResource("Field"),
-        Margin = new Thickness(0, 0, 14, 0),
+        Margin = new Thickness(0, 0, 12, 0),
         VerticalAlignment = VerticalAlignment.Center,
         ClipToBounds = true,
         Child = image

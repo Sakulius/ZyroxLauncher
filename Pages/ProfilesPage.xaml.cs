@@ -79,7 +79,7 @@ public partial class ProfilesPage : UserControl, IPage
         if (isSelected)
             actions.Children.Add(new TextBlock
             {
-                Text = "ACTIVE",
+                Text = "Active",
                 FontFamily = (FontFamily)FindResource("Heading"),
                 FontSize = 12,
                 Foreground = (Brush)FindResource("Accent"),
@@ -98,7 +98,7 @@ public partial class ProfilesPage : UserControl, IPage
             FontSize = 11,
             Foreground = (Brush)FindResource("TextSoft"),
             VerticalAlignment = VerticalAlignment.Center,
-            Margin = new Thickness(14, 0, 2, 0)
+            Margin = new Thickness(16, 0, 4, 0)
         });
         row.Children.Add(actions);
 
@@ -106,9 +106,9 @@ public partial class ProfilesPage : UserControl, IPage
         {
             Width = 44,
             Height = 44,
-            CornerRadius = new CornerRadius(4),
-            BorderThickness = new Thickness(1, 1, 1, 2),
-            Margin = new Thickness(0, 0, 14, 0),
+            CornerRadius = new CornerRadius(8),
+            BorderThickness = new Thickness(1),
+            Margin = new Thickness(0, 0, 12, 0),
             Child = new TextBlock
             {
                 Text = profile.ZyroxClient ? "" : profile.HasLoader ? "" : "",
